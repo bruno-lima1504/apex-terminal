@@ -1,26 +1,54 @@
 @import "tailwindcss";
 
-:root {
-  --background: #ffffff;
-  --foreground: #171717;
-}
-
 @theme inline {
-  --color-background: var(--background);
-  --color-foreground: var(--foreground);
-  --font-sans: var(--font-geist-sans);
-  --font-mono: var(--font-geist-mono);
+  --font-sans: var(--font-sans-family), "Noto Sans", system-ui, -apple-system, sans-serif;
+  --color-canvas: #f5f2ef;
+  --color-surface: #ffffff;
+  --color-obsidian: #1a1a1a;
+  --color-ink: #1a1a1a;
+  --color-muted: #665f57;
+  --color-subtle: #91887e;
+  --color-sand: #c9bfb4;
+  --color-hairline: #e6e0d9;
+  --color-accent: #8f724d;
 }
 
-@media (prefers-color-scheme: dark) {
-  :root {
-    --background: #0a0a0a;
-    --foreground: #ededed;
+@layer base {
+  body {
+    @apply bg-canvas text-ink font-sans antialiased selection:bg-obsidian selection:text-white;
   }
 }
 
-body {
-  background: var(--background);
-  color: var(--foreground);
-  font-family: Arial, Helvetica, sans-serif;
+@layer components {
+  .heading-editorial {
+    @apply font-light uppercase tracking-[0.22em] text-ink;
+  }
+
+  .eyebrow {
+    @apply text-[11px] font-medium uppercase tracking-[0.18em] text-subtle;
+  }
+
+  .surface-card {
+    @apply border border-hairline bg-surface shadow-[0_14px_36px_-18px_rgba(26,26,26,0.09)];
+  }
+
+  .input {
+    @apply w-full rounded-none border-0 border-b border-[#d6cec5] bg-transparent px-0 py-2.5 text-sm text-ink placeholder:text-subtle transition-colors focus:border-obsidian focus:outline-none aria-[invalid=true]:border-[#8b2635];
+  }
+
+  .btn-primary {
+    @apply inline-flex items-center justify-center gap-2 rounded-[3px] bg-obsidian px-5 py-2.5 text-xs font-medium tracking-[0.06em] text-white transition-colors hover:bg-[#323232] disabled:cursor-not-allowed disabled:opacity-40;
+  }
+
+  .btn-secondary {
+    @apply inline-flex items-center justify-center gap-2 rounded-[3px] border border-[#d6cec5] bg-surface px-4 py-2.5 text-xs font-medium tracking-[0.04em] text-ink transition-colors hover:border-obsidian hover:bg-canvas/70 disabled:cursor-not-allowed disabled:opacity-40;
+  }
+
+  .btn-danger {
+    @apply inline-flex items-center justify-center gap-2 rounded-[3px] bg-[#8b2635] px-5 py-2.5 text-xs font-medium tracking-[0.05em] text-white transition-colors hover:bg-[#701d29] disabled:cursor-not-allowed disabled:opacity-40;
+  }
+
+  .alert-error {
+    @apply border-l-2 border-[#8b2635] bg-[#faf1f2] px-4 py-3 text-sm text-[#7a1f2b];
+  }
 }

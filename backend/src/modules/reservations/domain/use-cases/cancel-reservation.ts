@@ -1,4 +1,4 @@
-import type { Clock } from '@src/core/clock.js';
+import type { Clock } from '@src/core/util/clock.js';
 import { type Either, left, right } from '@src/core/either.js';
 import type { Reservation } from '../entities/reservation.js';
 import type { CancellationWindowExpiredError } from '../errors/cancellation-window-expired.error.js';

@@ -1,15 +1,10 @@
-import {
-  Body,
-  Controller,
-  HttpCode,
-  Post,
-  UnauthorizedException,
-} from '@nestjs/common';
+import { Body, Controller, HttpCode, Post } from '@nestjs/common';
 import {
   ApiOkResponse,
   ApiTags,
   ApiUnauthorizedResponse,
 } from '@nestjs/swagger';
+import { toHttpException } from '@src/infra/http/domain-error.presenter.js';
 import { AuthenticateUser } from '@src/modules/auth/domain/use-cases/authenticate-user.js';
 import { Public } from '../decorators/public.decorator.js';
 import {
@@ -34,10 +29,7 @@ export class AuthenticateController {
   ): Promise<{ accessToken: string }> {
     const result = await this.authenticateUser.execute(body);
     if (result.isLeft()) {
-      throw new UnauthorizedException({
-        code: result.value.code,
-        message: result.value.message,
-      });
+      throw toHttpException(result.value);
     }
     return result.value;
   }

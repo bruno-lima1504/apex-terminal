@@ -1,4 +1,4 @@
-import type { Clock } from '@src/core/clock.js';
+import type { Clock } from '@src/core/util/clock.js';
 import { type Either, left, right } from '@src/core/either.js';
 import { UniqueEntityId } from '@src/core/entities/unique-entity-id.js';
 import { Reservation } from '../entities/reservation.js';

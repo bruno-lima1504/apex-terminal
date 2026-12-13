@@ -17,27 +17,21 @@ const messagesByCode: Record<string, string> = {
   RESERVATION_IMMUTABLE:
     "Reservas concluídas ou canceladas não podem ser alteradas.",
   INVALID_SLOT_TIME: "Escolha um horário futuro, em hora cheia.",
+  VALIDATION_ERROR: "Verifique os campos destacados.",
+  FORBIDDEN: "Você não tem permissão para esta ação.",
 };
 
 export function errorMessage(error: ApiError): string {
   if (error.code && messagesByCode[error.code])
     return messagesByCode[error.code];
-  if (error.status === 403) return messagesByCode.INSUFFICIENT_ROLE;
   if (error.status >= 500)
     return "O servidor não conseguiu processar a solicitação. Tente novamente.";
-  return Array.isArray(error.message) ? error.message.join(" ") : error.message;
+  return error.message;
 }
 
-/**
- * Splits the API's 400 messages ("field: message") into per-field errors so
- * the form can show them next to the right input.
- */
+/** Indexes a VALIDATION_ERROR's `errors` by field, to show each next to its input. */
 export function fieldErrors(error: ApiError): Record<string, string> {
-  if (error.status !== 400 || !Array.isArray(error.message)) return {};
   return Object.fromEntries(
-    error.message.map((message) => {
-      const [field, ...rest] = message.split(": ");
-      return [field, rest.join(": ")];
-    }),
+    (error.errors ?? []).map(({ field, message }) => [field, message]),
   );
 }

@@ -33,9 +33,6 @@ export default async function ReservationPage({ params }: Props) {
   }
 
   const reservation = result.data;
-  // Mirrors the API rules; the API enforces them regardless of what is shown.
-  const isOperator = canOperate(session);
-  const isCreator = session?.userId === reservation.createdBy;
   const activeStep = LIFECYCLE_STEPS.indexOf(reservation.status);
 
   return (
@@ -125,13 +122,9 @@ export default async function ReservationPage({ params }: Props) {
         </dl>
       </div>
 
-      {(isOperator || isCreator) && (
-        <ReservationActions
-          reservationId={reservation.id}
-          status={reservation.status}
-          canOperate={isOperator}
-          canCancel={isOperator || isCreator}
-        />
+      {/* VIEWER is read-only; the API enforces the same rule regardless. */}
+      {canOperate(session) && (
+        <ReservationActions reservationId={reservation.id} status={reservation.status} />
       )}
     </div>
   );

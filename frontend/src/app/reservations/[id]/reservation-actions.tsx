@@ -7,17 +7,13 @@ import { changeStatusAction, type StatusActionState } from './actions';
 interface Props {
   reservationId: string;
   status: ReservationStatus;
-  /** AGENT/ADMIN: may confirm and check in. */
-  canOperate: boolean;
-  /** AGENT/ADMIN, or the user who created the reservation. */
-  canCancel: boolean;
 }
 
 /**
  * Client Component: needs pending state, the error from the action and the
- * confirmation dialog before cancelling.
+ * confirmation dialog before cancelling. Only rendered for AGENT/ADMIN.
  */
-export function ReservationActions({ reservationId, status, ...permissions }: Props) {
+export function ReservationActions({ reservationId, status }: Props) {
   const [state, formAction, pending] = useActionState<StatusActionState, FormData>(
     changeStatusAction,
     {},
@@ -29,10 +25,10 @@ export function ReservationActions({ reservationId, status, ...permissions }: Pr
     dialogRef.current?.close();
   }, [state.completedAt]);
 
-  // Each action shows only when the user may perform it AND the status allows it.
-  const canConfirm = permissions.canOperate && status === 'PENDING';
-  const canCheckIn = permissions.canOperate && status === 'CONFIRMED';
-  const canCancel = permissions.canCancel && (status === 'PENDING' || status === 'CONFIRMED');
+  // Only the transitions the current status allows.
+  const canConfirm = status === 'PENDING';
+  const canCheckIn = status === 'CONFIRMED';
+  const canCancel = status === 'PENDING' || status === 'CONFIRMED';
 
   if (!canConfirm && !canCheckIn && !canCancel) return null;
 

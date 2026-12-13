@@ -2,7 +2,7 @@ import type { Metadata } from 'next';
 import { Plus_Jakarta_Sans } from 'next/font/google';
 import Link from 'next/link';
 import { NavLinks } from '@/components/nav-links';
-import { getSession } from '@/lib/session';
+import { canOperate, getSession } from '@/lib/session';
 import './globals.css';
 
 const plusJakarta = Plus_Jakarta_Sans({
@@ -40,7 +40,7 @@ export default async function RootLayout({ children }: { children: React.ReactNo
               </span>
             </Link>
 
-            {session && <NavLinks />}
+            {session && <NavLinks canCreate={canOperate(session)} />}
 
             {session ? (
               <div className="flex items-center gap-4 sm:gap-5">
@@ -55,10 +55,12 @@ export default async function RootLayout({ children }: { children: React.ReactNo
                     Sair
                   </button>
                 </form>
-                <Link href="/reservations/new" className="btn-primary py-2 text-[12px]">
-                  <span>Reservar</span>
-                  <span aria-hidden="true">→</span>
-                </Link>
+                {canOperate(session) && (
+                  <Link href="/reservations/new" className="btn-primary py-2 text-[12px]">
+                    <span>Reservar</span>
+                    <span aria-hidden="true">→</span>
+                  </Link>
+                )}
               </div>
             ) : (
               <span className="text-[11px] font-medium uppercase tracking-[0.18em] text-subtle">

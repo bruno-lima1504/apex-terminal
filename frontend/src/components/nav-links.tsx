@@ -9,12 +9,13 @@ const items = [
 ];
 
 /** Client Component: highlights the active header tab based on the current route. */
-export function NavLinks() {
+export function NavLinks({ canCreate }: { canCreate: boolean }) {
   const pathname = usePathname();
+  const visible = canCreate ? items : items.filter((item) => item.href !== '/reservations/new');
 
   return (
     <nav aria-label="Navegação principal" className="hidden h-full items-stretch gap-8 sm:flex">
-      {items.map((item) => {
+      {visible.map((item) => {
         const active =
           item.href === '/reservations'
             ? pathname === '/reservations' ||

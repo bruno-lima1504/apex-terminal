@@ -38,6 +38,7 @@ export async function apiFetch<T>(
         status: response.status,
         code: body?.code,
         message: body?.message ?? response.statusText,
+        errors: body?.errors,
       },
     };
   }

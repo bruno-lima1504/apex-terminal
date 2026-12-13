@@ -4,6 +4,7 @@ import { StatusBadge } from '@/components/status-badge';
 import { errorMessage } from '@/lib/errors';
 import { categoryLabel, formatDateTime, slotTypeLabel } from '@/lib/format';
 import { listReservations } from '@/lib/reservations';
+import { canOperate, getSession } from '@/lib/session';
 import { Filters } from './filters';
 import { Pagination } from './pagination';
 
@@ -23,7 +24,12 @@ export default async function ReservationsPage({
 }) {
   const { status, date, page } = await searchParams;
   const currentPage = Math.max(Number(page) || 1, 1);
-  const result = await listReservations({ status, date, page: currentPage });
+  const [result, session] = await Promise.all([
+    listReservations({ status, date, page: currentPage }),
+    getSession(),
+  ]);
+  // VIEWER is read-only: no way into the creation form.
+  const canCreate = canOperate(session);
 
   return (
     <div className="space-y-8">
@@ -36,10 +42,14 @@ export default async function ReservationsPage({
           </p>
         </div>
 
-        <Link href="/reservations/new" className="btn-primary self-start sm:self-auto">
-          <span>Nova reserva</span>
-          <span aria-hidden="true">→</span>
-        </Link>
+        {canCreate && (
+
+          <Link href="/reservations/new" className="btn-primary self-start sm:self-auto">
+            <span>Nova reserva</span>
+            <span aria-hidden="true">→</span>
+          </Link>
+
+        )}
       </div>
 
       <Filters status={status} date={date} />
@@ -60,10 +70,12 @@ export default async function ReservationsPage({
                 Limpar filtros
               </Link>
             )}
-            <Link href="/reservations/new" className="btn-primary">
-              <span>Criar reserva</span>
-              <span aria-hidden="true">→</span>
-            </Link>
+            {canCreate && (
+              <Link href="/reservations/new" className="btn-primary">
+                <span>Criar reserva</span>
+                <span aria-hidden="true">→</span>
+              </Link>
+            )}
           </div>
         </div>
       ) : (

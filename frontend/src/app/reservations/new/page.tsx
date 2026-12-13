@@ -1,7 +1,9 @@
 import type { Metadata } from 'next';
 import Link from 'next/link';
+import { redirect } from 'next/navigation';
 import { errorMessage } from '@/lib/errors';
 import { listPassengers, listSlots } from '@/lib/reservations';
+import { canOperate, getSession } from '@/lib/session';
 import type { ApiError } from '@/lib/types';
 import { ReservationForm } from './reservation-form';
 
@@ -9,6 +11,9 @@ export const metadata: Metadata = { title: 'Nova reserva' };
 
 /** Server Component: loads the options; only the form itself runs in the browser. */
 export default async function NewReservationPage() {
+  // VIEWER is read-only; the API would answer 403 anyway.
+  if (!canOperate(await getSession())) redirect('/reservations');
+
   const [slots, passengers] = await Promise.all([listSlots(), listPassengers()]);
 
   return (

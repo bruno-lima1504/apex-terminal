@@ -47,8 +47,11 @@ export interface Passenger {
 }
 
 /** Error body returned by the API: domain errors carry a stable `code`. */
+/** Mirrors the API's single error body ({ statusCode, code, message, errors? }). */
 export interface ApiError {
   status: number;
   code?: string;
-  message: string | string[];
+  message: string;
+  /** Present on 400 VALIDATION_ERROR: one entry per invalid field. */
+  errors?: { field: string; message: string }[];
 }

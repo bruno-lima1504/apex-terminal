@@ -5,4 +5,4 @@ coverage/
 *.tsbuildinfo
 .next/
 next-env.d.ts
-src/generated/
+**/src/generated/

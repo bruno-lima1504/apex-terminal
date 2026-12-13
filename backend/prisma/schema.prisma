@@ -1,0 +1,92 @@
+generator client {
+  provider        = "prisma-client"
+  output          = "../src/generated/prisma"
+  moduleFormat    = "esm"
+  previewFeatures = ["partialIndexes"]
+}
+
+datasource db {
+  provider = "postgresql"
+}
+
+enum Role {
+  ADMIN
+  AGENT
+  VIEWER
+}
+
+enum SlotType {
+  VIP_LOUNGE
+  HANGAR
+  BOARDING_GATE
+  GROUND_SERVICE
+}
+
+enum PassengerCategory {
+  VIP
+  CREW
+  SERVICE_PROVIDER
+}
+
+enum ReservationStatus {
+  PENDING
+  CONFIRMED
+  CHECKED_IN
+  COMPLETED
+  CANCELLED
+}
+
+model User {
+  id           String        @id
+  name         String
+  email        String        @unique
+  passwordHash String
+  role         Role
+  createdAt    DateTime      @default(now())
+  reservations Reservation[]
+
+  @@map("users")
+}
+
+model Slot {
+  id           String        @id
+  name         String
+  type         SlotType
+  active       Boolean       @default(true)
+  reservations Reservation[]
+
+  @@map("slots")
+}
+
+model Passenger {
+  id           String            @id
+  fullName     String
+  document     String            @unique
+  category     PassengerCategory
+  reservations Reservation[]
+
+  @@map("passengers")
+}
+
+model Reservation {
+  id          String            @id
+  slotId      String
+  passengerId String
+  createdById String
+  scheduledAt DateTime
+  status      ReservationStatus @default(PENDING)
+  createdAt   DateTime          @default(now())
+  updatedAt   DateTime          @updatedAt
+
+  slot      Slot      @relation(fields: [slotId], references: [id])
+  passenger Passenger @relation(fields: [passengerId], references: [id])
+  createdBy User      @relation(fields: [createdById], references: [id])
+
+  // Listing filters: by status and/or period.
+  @@index([status, scheduledAt])
+  // Business rule enforced by the database: at most one active (CONFIRMED or
+  // CHECKED_IN) reservation per slot and time. Unlike an application-level
+  // check, it cannot be bypassed by two concurrent confirmations.
+  @@unique([slotId, scheduledAt], map: "reservations_active_slot_key", where: raw("status IN ('CONFIRMED', 'CHECKED_IN')"))
+  @@map("reservations")
+}

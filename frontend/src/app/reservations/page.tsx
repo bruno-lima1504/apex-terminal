@@ -1,7 +1,7 @@
 import type { Metadata } from 'next';
 import Link from 'next/link';
 import { StatusBadge } from '@/components/status-badge';
-import { errorMessage } from '@/lib/errors';
+import { errorMessage, isTransient } from '@/lib/errors';
 import { categoryLabel, formatDateTime, slotTypeLabel } from '@/lib/format';
 import { listReservations } from '@/lib/reservations';
 import { canOperate, getSession } from '@/lib/session';
@@ -28,6 +28,7 @@ export default async function ReservationsPage({
     listReservations({ status, date, page: currentPage }),
     getSession(),
   ]);
+  if (!result.ok && isTransient(result.error)) throw new Error(errorMessage(result.error));
   // VIEWER is read-only: no way into the creation form.
   const canCreate = canOperate(session);
 

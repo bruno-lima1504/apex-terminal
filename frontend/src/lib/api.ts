@@ -17,15 +17,29 @@ export async function apiFetch<T>(
   init: RequestInit & { next?: NextFetchRequestConfig } = {},
 ): Promise<ApiResult<T>> {
   const session = await getSession();
-  const response = await fetch(`${API_URL}${path}`, {
-    cache: "no-store",
-    ...init,
-    headers: {
-      "Content-Type": "application/json",
-      ...(session ? { Authorization: `Bearer ${session.token}` } : {}),
-      ...init.headers,
-    },
-  });
+  let response: Response;
+  try {
+    response = await fetch(`${API_URL}${path}`, {
+      cache: "no-store",
+      ...init,
+      headers: {
+        "Content-Type": "application/json",
+        ...(session ? { Authorization: `Bearer ${session.token}` } : {}),
+        ...init.headers,
+      },
+    });
+  } catch {
+    // Network failure (API down, DNS, connection reset): degrade to a typed
+    // error the pages and forms already know how to show, instead of throwing.
+    return {
+      ok: false,
+      error: {
+        status: 503,
+        code: "API_UNAVAILABLE",
+        message: "API unreachable",
+      },
+    };
+  }
 
   // The API rejected the token (expired, revoked or secret rotated).
   if (response.status === 401 && session) redirect("/logout");

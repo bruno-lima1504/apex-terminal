@@ -2,7 +2,7 @@ import type { Metadata } from 'next';
 import Link from 'next/link';
 import { notFound } from 'next/navigation';
 import { StatusBadge } from '@/components/status-badge';
-import { errorMessage } from '@/lib/errors';
+import { errorMessage, isTransient } from '@/lib/errors';
 import { categoryLabel, formatDateTime, slotTypeLabel, statusLabel } from '@/lib/format';
 import { getReservation } from '@/lib/reservations';
 import { canOperate, getSession } from '@/lib/session';
@@ -25,6 +25,7 @@ export default async function ReservationPage({ params }: Props) {
 
   if (!result.ok) {
     if (result.error.status === 404 || result.error.status === 400) notFound();
+    if (isTransient(result.error)) throw new Error(errorMessage(result.error));
     return (
       <p role="alert" className="alert-error">
         {errorMessage(result.error)}

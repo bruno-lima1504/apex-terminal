@@ -19,6 +19,8 @@ const messagesByCode: Record<string, string> = {
   INVALID_SLOT_TIME: "Escolha um horário futuro, em hora cheia.",
   VALIDATION_ERROR: "Verifique os campos destacados.",
   FORBIDDEN: "Você não tem permissão para esta ação.",
+  API_UNAVAILABLE:
+    "Não foi possível falar com o servidor. Verifique sua conexão e tente novamente.",
 };
 
 export function errorMessage(error: ApiError): string {
@@ -34,4 +36,12 @@ export function fieldErrors(error: ApiError): Record<string, string> {
   return Object.fromEntries(
     (error.errors ?? []).map(({ field, message }) => [field, message]),
   );
+}
+
+/**
+ * Server or network failure: worth retrying. Pages throw these so the
+ * error.tsx boundary offers "Tentar novamente"; 4xx stay inline.
+ */
+export function isTransient(error: ApiError): boolean {
+  return error.status >= 500;
 }

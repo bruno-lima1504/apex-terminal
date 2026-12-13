@@ -94,6 +94,18 @@ describe('ListReservations', () => {
     expect(result.value.total).toBe(2);
   });
 
+  test('reads the calendar day in the given UTC offset, so 00:00Z of the next day is still included', async () => {
+    // 2030-01-11 in Brasília (-03:00) runs from 03:00Z on the 11th to 03:00Z on the 12th.
+    const result = await sut.execute({
+      date: '2030-01-11',
+      utcOffset: '-03:00',
+      page: 1,
+      perPage: 10,
+    });
+
+    expect(result.value.total).toBe(3);
+  });
+
   test('paginates while reporting the total of matching reservations', async () => {
     const result = await sut.execute({ page: 2, perPage: 2 });
 

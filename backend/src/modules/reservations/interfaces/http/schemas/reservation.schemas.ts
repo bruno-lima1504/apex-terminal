@@ -17,7 +17,12 @@ export type CreateReservationBody = z.infer<typeof createReservationBodySchema>;
 
 export const listReservationsQuerySchema = z.object({
   status: z.enum(ReservationStatus).optional(),
-  date: z.iso.date().optional().describe('Calendar day in UTC (YYYY-MM-DD)'),
+  date: z.iso.date().optional().describe('Calendar day (YYYY-MM-DD)'),
+  utcOffset: z
+    .string()
+    .regex(/^[+-](0\d|1[0-4]):00$/)
+    .optional()
+    .describe('UTC offset the day is read in, e.g. -03:00. Defaults to UTC'),
   slotId: z.uuid().optional(),
   page: z.coerce.number().int().min(1).default(1),
   perPage: z.coerce.number().int().min(1).max(50).default(10),

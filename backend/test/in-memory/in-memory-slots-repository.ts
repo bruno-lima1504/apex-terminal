@@ -1,5 +1,5 @@
-import type { Slot } from '@src/modules/reservations/domain/entities/slot.js';
-import { SlotsRepository } from '@src/modules/reservations/domain/repositories/slots-repository.js';
+import type { Slot } from '@src/modules/reservations/domain/reservation/enterprise/entities/slot.js';
+import { SlotsRepository } from '@src/modules/reservations/domain/reservation/application/repositories/slots-repository.js';
 
 export class InMemorySlotsRepository extends SlotsRepository {
   items: Slot[] = [];

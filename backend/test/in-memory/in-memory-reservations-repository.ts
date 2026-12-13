@@ -1,18 +1,18 @@
 import { UniqueEntityId } from '@src/core/entities/unique-entity-id.js';
-import { Reservation } from '@src/modules/reservations/domain/entities/reservation.js';
-import { SlotAlreadyBookedError } from '@src/modules/reservations/domain/errors/slot-already-booked.error.js';
+import { Reservation } from '@src/modules/reservations/domain/reservation/enterprise/entities/reservation.js';
+import { SlotAlreadyBookedError } from '@src/modules/reservations/domain/reservation/application/use-cases/errors/slot-already-booked.error.js';
 import {
   type Paginated,
   type Pagination,
   type ReservationFilters,
   ReservationsRepository,
-} from '@src/modules/reservations/domain/repositories/reservations-repository.js';
-import type { ReservationDetails } from '@src/modules/reservations/domain/value-objects/reservation-details.js';
+} from '@src/modules/reservations/domain/reservation/application/repositories/reservations-repository.js';
+import type { ReservationDetails } from '@src/modules/reservations/domain/reservation/enterprise/value-objects/reservation-details.js';
 import {
   ACTIVE_STATUSES,
   type ReservationStatus,
-} from '@src/modules/reservations/domain/value-objects/reservation-status.js';
-import { SlotTime } from '@src/modules/reservations/domain/value-objects/slot-time.js';
+} from '@src/modules/reservations/domain/reservation/enterprise/value-objects/reservation-status.js';
+import { SlotTime } from '@src/modules/reservations/domain/reservation/enterprise/value-objects/slot-time.js';
 import type { InMemoryPassengersRepository } from './in-memory-passengers-repository.js';
 import type { InMemorySlotsRepository } from './in-memory-slots-repository.js';
 

@@ -2,8 +2,8 @@ import { UniqueEntityId } from '@src/core/entities/unique-entity-id.js';
 import {
   Reservation,
   type ReservationProps,
-} from '@src/modules/reservations/domain/entities/reservation.js';
-import { SlotTime } from '@src/modules/reservations/domain/value-objects/slot-time.js';
+} from '@src/modules/reservations/domain/reservation/enterprise/entities/reservation.js';
+import { SlotTime } from '@src/modules/reservations/domain/reservation/enterprise/value-objects/slot-time.js';
 
 /** Builds a reservation in any status, as if loaded from the database. */
 export function makeReservation(

@@ -1,5 +1,5 @@
-import type { Passenger } from '@src/modules/reservations/domain/entities/passenger.js';
-import { PassengersRepository } from '@src/modules/reservations/domain/repositories/passengers-repository.js';
+import type { Passenger } from '@src/modules/reservations/domain/reservation/enterprise/entities/passenger.js';
+import { PassengersRepository } from '@src/modules/reservations/domain/reservation/application/repositories/passengers-repository.js';
 
 export class InMemoryPassengersRepository extends PassengersRepository {
   items: Passenger[] = [];

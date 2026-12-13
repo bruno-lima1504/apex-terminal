@@ -1,6 +1,6 @@
 import { Injectable, Logger } from '@nestjs/common';
 import Mediator from '@src/core/events/mediator.js';
-import type { ReservationConfirmed } from '@src/modules/reservations/domain/events/reservation-confirmed.event.js';
+import type { ReservationConfirmed } from '@src/modules/reservations/domain/reservation/enterprise/events/reservation-confirmed.event.js';
 
 /**
  * Reacts to ReservationConfirmed. Only logs for now; this is where a real

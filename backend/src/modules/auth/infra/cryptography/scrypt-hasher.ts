@@ -1,6 +1,6 @@
 import { randomBytes, scrypt, timingSafeEqual } from 'node:crypto';
 import { promisify } from 'node:util';
-import { HashComparer } from '@src/modules/auth/domain/cryptography/hash-comparer.js';
+import { HashComparer } from '@src/modules/auth/domain/auth/application/cryptography/hash-comparer.js';
 
 const scryptAsync = promisify(scrypt) as (
   password: string,

@@ -1,4 +1,4 @@
-import { Actor } from '@src/modules/reservations/domain/value-objects/actor.js';
+import { Actor } from '@src/modules/reservations/domain/reservation/enterprise/value-objects/actor.js';
 
 export const adminActor = (userId = 'admin-user') => new Actor(userId, 'ADMIN');
 export const agentActor = (userId = 'agent-user') => new Actor(userId, 'AGENT');

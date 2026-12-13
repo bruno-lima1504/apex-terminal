@@ -2,7 +2,7 @@ import type { UniqueEntityId } from '@src/core/entities/unique-entity-id.js';
 import {
   Passenger,
   PassengerCategory,
-} from '@src/modules/reservations/domain/entities/passenger.js';
+} from '@src/modules/reservations/domain/reservation/enterprise/entities/passenger.js';
 
 export function makePassenger(
   override: Partial<{

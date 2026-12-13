@@ -1,8 +1,8 @@
 import { describe, expect, test } from 'vitest';
-import { InsufficientRoleError } from '@src/modules/reservations/domain/errors/insufficient-role.error.js';
-import { ReservationNotFoundError } from '@src/modules/reservations/domain/errors/reservation-not-found.error.js';
-import { SlotAlreadyBookedError } from '@src/modules/reservations/domain/errors/slot-already-booked.error.js';
-import { CancellationWindowExpiredError } from '@src/modules/reservations/domain/errors/cancellation-window-expired.error.js';
+import { InsufficientRoleError } from '@src/modules/reservations/domain/reservation/enterprise/errors/insufficient-role.error.js';
+import { ReservationNotFoundError } from '@src/modules/reservations/domain/reservation/application/use-cases/errors/reservation-not-found.error.js';
+import { SlotAlreadyBookedError } from '@src/modules/reservations/domain/reservation/application/use-cases/errors/slot-already-booked.error.js';
+import { CancellationWindowExpiredError } from '@src/modules/reservations/domain/reservation/enterprise/errors/cancellation-window-expired.error.js';
 import { toHttpException } from './domain-error.presenter.js';
 
 describe('toHttpException', () => {

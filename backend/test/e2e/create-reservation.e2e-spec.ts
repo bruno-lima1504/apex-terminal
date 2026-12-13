@@ -22,7 +22,7 @@ describe('POST /reservations (e2e)', () => {
   });
 
   test('creates a PENDING reservation for the signed-in user and persists it', async () => {
-    const { userId, accessToken } = await signIn(app, prisma, 'VIEWER');
+    const { userId, accessToken } = await signIn(app, prisma, 'AGENT');
     const { slot, passenger } = await createSlotAndPassenger(prisma);
     const scheduledAt = futureSlotTime();
 
@@ -53,8 +53,8 @@ describe('POST /reservations (e2e)', () => {
     });
   });
 
-  test('rejects an invalid body with 400 and the failing fields', async () => {
-    const { accessToken } = await signIn(app, prisma, 'VIEWER');
+  test('rejects an invalid body with 400 VALIDATION_ERROR listing each failing field', async () => {
+    const { accessToken } = await signIn(app, prisma, 'AGENT');
 
     const response = await request(app.getHttpServer())
       .post('/reservations')
@@ -62,17 +62,18 @@ describe('POST /reservations (e2e)', () => {
       .send({ slotId: 'not-a-uuid', scheduledAt: 'tomorrow' });
 
     expect(response.status).toBe(400);
-    expect(response.body.message).toEqual(
-      expect.arrayContaining([
-        expect.stringContaining('slotId'),
-        expect.stringContaining('passengerId'),
-        expect.stringContaining('scheduledAt'),
-      ]),
-    );
+    expect(response.body).toMatchObject({
+      statusCode: 400,
+      code: 'VALIDATION_ERROR',
+    });
+    expect(
+      response.body.errors.map((error: { field: string }) => error.field),
+    ).toEqual(expect.arrayContaining(['slotId', 'passengerId', 'scheduledAt']));
+    expect(response.body.errors[0].message).toEqual(expect.any(String));
   });
 
   test('rejects a time that is not on the hour with 422 INVALID_SLOT_TIME', async () => {
-    const { accessToken } = await signIn(app, prisma, 'VIEWER');
+    const { accessToken } = await signIn(app, prisma, 'AGENT');
     const { slot, passenger } = await createSlotAndPassenger(prisma);
     const halfPast = new Date(futureSlotTime().getTime() + 30 * 60 * 1000);
 
@@ -89,11 +90,35 @@ describe('POST /reservations (e2e)', () => {
     expect(response.body.code).toBe('INVALID_SLOT_TIME');
   });
 
-  test('rejects requests without an access token with 401', async () => {
+  test('rejects a VIEWER, who is read-only, with 403 and creates nothing', async () => {
+    const { accessToken } = await signIn(app, prisma, 'VIEWER');
+    const { slot, passenger } = await createSlotAndPassenger(prisma);
+
+    const response = await request(app.getHttpServer())
+      .post('/reservations')
+      .set('Authorization', `Bearer ${accessToken}`)
+      .send({
+        slotId: slot.id,
+        passengerId: passenger.id,
+        scheduledAt: futureSlotTime().toISOString(),
+      });
+
+    expect(response.status).toBe(403);
+    expect(response.body.code).toBe('FORBIDDEN');
+    expect(await prisma.reservation.count({ where: { slotId: slot.id } })).toBe(
+      0,
+    );
+  });
+
+  test('rejects requests without an access token with 401 UNAUTHORIZED', async () => {
     const response = await request(app.getHttpServer())
       .post('/reservations')
       .send({});
 
     expect(response.status).toBe(401);
+    expect(response.body).toMatchObject({
+      statusCode: 401,
+      code: 'UNAUTHORIZED',
+    });
   });
 });

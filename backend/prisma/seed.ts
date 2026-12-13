@@ -28,7 +28,7 @@ async function main() {
   await prisma.user.deleteMany();
 
   const passwordHash = await new ScryptHasher().hash(SEED_PASSWORD);
-  const [admin, agent, viewer] = await Promise.all(
+  const [admin, agent] = await Promise.all(
     [
       { name: 'Ana Admin', email: 'admin@apex.dev', role: 'ADMIN' as const },
       { name: 'Bruno Agente', email: 'agent@apex.dev', role: 'AGENT' as const },
@@ -92,17 +92,17 @@ async function main() {
 
   const reservations: [number, number, number, ReservationStatus, string][] = [
     // [slot, passenger, hours from now, status, created by]
-    [0, 0, 6, 'PENDING', viewer.id],
+    [0, 0, 6, 'PENDING', agent.id],
     [0, 1, 6, 'CONFIRMED', agent.id],
     [1, 2, 8, 'CONFIRMED', agent.id],
     [2, 3, 2, 'CHECKED_IN', agent.id],
-    [3, 4, 26, 'PENDING', viewer.id],
+    [3, 4, 26, 'PENDING', agent.id],
     [0, 1, 30, 'PENDING', admin.id],
-    [1, 0, 50, 'CANCELLED', viewer.id],
+    [1, 0, 50, 'CANCELLED', agent.id],
     [2, 2, -20, 'COMPLETED', agent.id],
     [3, 4, -5, 'COMPLETED', admin.id],
-    [0, 3, 74, 'PENDING', viewer.id],
-    [2, 1, 3, 'PENDING', viewer.id],
+    [0, 3, 74, 'PENDING', agent.id],
+    [2, 1, 3, 'PENDING', agent.id],
     [1, 4, 98, 'CONFIRMED', admin.id],
   ];
 

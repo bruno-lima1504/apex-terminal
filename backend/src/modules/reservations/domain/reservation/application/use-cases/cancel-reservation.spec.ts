@@ -70,23 +70,9 @@ describe('CancelReservation', () => {
     expect(reservations.records[0]?.status).toBe('CONFIRMED');
   });
 
-  test('lets a VIEWER cancel a reservation they created', async () => {
+  test('refuses a VIEWER, even on a reservation they created', async () => {
     const reservation = makeReservation({
       createdBy: new UniqueEntityId('viewer-1'),
-    });
-    await reservations.create(reservation);
-
-    const result = await sut.execute({
-      actor: viewerActor('viewer-1'),
-      reservationId: reservation.id.toString(),
-    });
-
-    expect(result.isRight()).toBe(true);
-  });
-
-  test('refuses a VIEWER cancelling a reservation created by someone else', async () => {
-    const reservation = makeReservation({
-      createdBy: new UniqueEntityId('someone-else'),
     });
     await reservations.create(reservation);
 

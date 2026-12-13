@@ -114,25 +114,15 @@ describe('Reservation', () => {
   });
 
   describe('cancel', () => {
-    test('lets the creator cancel their own reservation', () => {
-      const creator = viewerActor('viewer-1');
-      const reservation = makeReservation({
-        createdBy: new UniqueEntityId('viewer-1'),
-      });
-
-      expect(reservation.cancel(creator, now).isRight()).toBe(true);
-      expect(reservation.status).toBe('CANCELLED');
-    });
-
     test('lets an AGENT cancel a reservation created by someone else', () => {
       const reservation = makeReservation({ status: 'CONFIRMED' });
 
       expect(reservation.cancel(agentActor(), now).isRight()).toBe(true);
     });
 
-    test('refuses a VIEWER cancelling a reservation created by someone else', () => {
+    test('refuses a VIEWER, even on a reservation they created', () => {
       const reservation = makeReservation({
-        createdBy: new UniqueEntityId('someone-else'),
+        createdBy: new UniqueEntityId('viewer-1'),
       });
 
       expect(

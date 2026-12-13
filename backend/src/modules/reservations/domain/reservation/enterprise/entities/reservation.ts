@@ -133,10 +133,7 @@ export class Reservation extends Entity<ReservationProps> {
     return this.transitionTo(ReservationStatus.COMPLETED);
   }
 
-  /**
-   * The creator of the reservation or a terminal operator can cancel it, as
-   * long as it starts at least 4 hours from now.
-   */
+  /** A terminal operator can cancel it while it starts at least 4 hours from now. */
   cancel(
     actor: Actor,
     now: Date,
@@ -149,8 +146,7 @@ export class Reservation extends Entity<ReservationProps> {
   > {
     const mutable = this.ensureMutable();
     if (mutable.isLeft()) return mutable;
-    const isCreator = this.props.createdBy.toString() === actor.userId;
-    if (!isCreator && !actor.canOperate()) {
+    if (!actor.canOperate()) {
       return left(new InsufficientRoleError('cancel'));
     }
     if (!canTransition(this.props.status, ReservationStatus.CANCELLED)) {

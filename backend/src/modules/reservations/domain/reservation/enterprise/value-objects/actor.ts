@@ -7,7 +7,10 @@ export class Actor {
     readonly role: Role,
   ) {}
 
-  /** Terminal operators (AGENT, ADMIN) can confirm and check reservations in. */
+  /**
+   * Terminal operators (AGENT, ADMIN) create, confirm, check in and cancel
+   * reservations. VIEWER is read-only.
+   */
   canOperate(): boolean {
     return this.role === Role.AGENT || this.role === Role.ADMIN;
   }

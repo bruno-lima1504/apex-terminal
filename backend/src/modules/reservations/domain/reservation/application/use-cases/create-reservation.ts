@@ -5,6 +5,7 @@ import { Reservation } from '@src/modules/reservations/domain/reservation/enterp
 import { PassengerNotFoundError } from '@src/modules/reservations/domain/reservation/application/use-cases/errors/passenger-not-found.error.js';
 import { SlotAlreadyBookedError } from '@src/modules/reservations/domain/reservation/application/use-cases/errors/slot-already-booked.error.js';
 import { SlotNotFoundError } from '@src/modules/reservations/domain/reservation/application/use-cases/errors/slot-not-found.error.js';
+import { InsufficientRoleError } from '@src/modules/reservations/domain/reservation/enterprise/errors/insufficient-role.error.js';
 import type { InvalidSlotTimeError } from '@src/modules/reservations/domain/reservation/enterprise/errors/invalid-slot-time.error.js';
 import type { SlotUnavailableError } from '@src/modules/reservations/domain/reservation/enterprise/errors/slot-unavailable.error.js';
 import type { PassengersRepository } from '@src/modules/reservations/domain/reservation/application/repositories/passengers-repository.js';
@@ -21,6 +22,7 @@ export interface CreateReservationInput {
 }
 
 export type CreateReservationOutput = Either<
+  | InsufficientRoleError
   | SlotNotFoundError
   | SlotUnavailableError
   | PassengerNotFoundError
@@ -40,6 +42,9 @@ export class CreateReservation {
   async execute(
     input: CreateReservationInput,
   ): Promise<CreateReservationOutput> {
+    if (!input.actor.canOperate()) {
+      return left(new InsufficientRoleError('create'));
+    }
     const now = this.clock.now();
 
     const slot = await this.slotsRepository.findById(input.slotId);

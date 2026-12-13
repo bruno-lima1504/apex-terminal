@@ -1,5 +1,6 @@
 import { beforeEach, describe, expect, test } from 'vitest';
-import { viewerActor } from '@test/factories/actors.js';
+import { agentActor, viewerActor } from '@test/factories/actors.js';
+import { InsufficientRoleError } from '@src/modules/reservations/domain/reservation/enterprise/errors/insufficient-role.error.js';
 import { makePassenger } from '@test/factories/make-passenger.js';
 import { makeReservation } from '@test/factories/make-reservation.js';
 import { makeSlot } from '@test/factories/make-slot.js';
@@ -35,14 +36,14 @@ describe('CreateReservation', () => {
     );
   });
 
-  test('creates a PENDING reservation for any authenticated user, VIEWER included', async () => {
+  test('creates a PENDING reservation recording the operator who created it', async () => {
     const slot = makeSlot();
     const passenger = makePassenger();
     slots.items.push(slot);
     passengers.items.push(passenger);
 
     const result = await sut.execute({
-      actor: viewerActor('viewer-1'),
+      actor: agentActor('agent-1'),
       slotId: slot.id.toString(),
       passengerId: passenger.id.toString(),
       scheduledAt,
@@ -52,9 +53,26 @@ describe('CreateReservation', () => {
     expect(reservations.records).toHaveLength(1);
     expect(reservations.records[0]).toMatchObject({
       status: 'PENDING',
-      createdBy: 'viewer-1',
+      createdBy: 'agent-1',
       scheduledAt,
     });
+  });
+
+  test('refuses a VIEWER, who is read-only, without creating anything', async () => {
+    const slot = makeSlot();
+    const passenger = makePassenger();
+    slots.items.push(slot);
+    passengers.items.push(passenger);
+
+    const result = await sut.execute({
+      actor: viewerActor(),
+      slotId: slot.id.toString(),
+      passengerId: passenger.id.toString(),
+      scheduledAt,
+    });
+
+    expect(result.value).toBeInstanceOf(InsufficientRoleError);
+    expect(reservations.records).toHaveLength(0);
   });
 
   test('fails when the slot does not exist', async () => {
@@ -62,7 +80,7 @@ describe('CreateReservation', () => {
     passengers.items.push(passenger);
 
     const result = await sut.execute({
-      actor: viewerActor(),
+      actor: agentActor(),
       slotId: 'missing-slot',
       passengerId: passenger.id.toString(),
       scheduledAt,
@@ -78,7 +96,7 @@ describe('CreateReservation', () => {
     passengers.items.push(passenger);
 
     const result = await sut.execute({
-      actor: viewerActor(),
+      actor: agentActor(),
       slotId: slot.id.toString(),
       passengerId: passenger.id.toString(),
       scheduledAt,
@@ -92,7 +110,7 @@ describe('CreateReservation', () => {
     slots.items.push(slot);
 
     const result = await sut.execute({
-      actor: viewerActor(),
+      actor: agentActor(),
       slotId: slot.id.toString(),
       passengerId: 'missing-passenger',
       scheduledAt,
@@ -108,7 +126,7 @@ describe('CreateReservation', () => {
     passengers.items.push(passenger);
 
     const result = await sut.execute({
-      actor: viewerActor(),
+      actor: agentActor(),
       slotId: slot.id.toString(),
       passengerId: passenger.id.toString(),
       scheduledAt: new Date('2030-01-09T14:00:00.000Z'),
@@ -133,7 +151,7 @@ describe('CreateReservation', () => {
     );
 
     const result = await sut.execute({
-      actor: viewerActor(),
+      actor: agentActor(),
       slotId: slot.id.toString(),
       passengerId: passenger.id.toString(),
       scheduledAt,
